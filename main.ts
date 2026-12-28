@@ -41,6 +41,20 @@ function checkExcuse(line: string): void {
   if (named.length < 2) {
     problems.push(`only ${named.length} machine parts named`);
   }
+  // The bounty is specifically a Monday excuse, so Monday must be
+  // named explicitly rather than merely implied by the weekend.
+  if (!line.includes("Monday")) {
+    problems.push('line does not mention "Monday" explicitly');
+  }
+  // The entry is one sentence, so it must end with exactly one
+  // full stop as its sole terminator: no missing, doubled, or
+  // earlier full stops that would split it into multiple sentences.
+  const fullStops = [...line].filter((char) => char === ".").length;
+  if (!line.endsWith(".") || fullStops !== 1) {
+    problems.push(
+      `line must end with exactly one full stop, found ${fullStops}`,
+    );
+  }
   if (problems.length > 0) {
     throw new Error(`invalid coffee machine excuse: ${problems.join("; ")}`);
   }
